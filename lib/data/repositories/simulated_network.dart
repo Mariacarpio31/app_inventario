@@ -2,7 +2,7 @@ import '../../core/errors/app_exception.dart';
 import '../mock/demo_settings.dart';
 
 /// Imita una llamada a la red: tarda un poco y puede fallar.
-/// Desaparece en la clase 5, cuando los repositorios usan Dio.
+/// Sirve solo para los repositorios falsos; los reales usan Dio.
 Future<T> simularRed<T>(
   DemoSettings demo,
   T Function() datos, {

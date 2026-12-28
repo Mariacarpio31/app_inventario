@@ -17,6 +17,7 @@ AppException traducirError(DioException e) {
     case DioExceptionType.connectionTimeout:
     case DioExceptionType.sendTimeout:
     case DioExceptionType.receiveTimeout:
+    case DioExceptionType.transformTimeout:
       return const AppException(
         'El servidor tardó demasiado en responder. Si hace rato que no se '
         'usa, puede estar despertando: inténtalo de nuevo en un momento.',
@@ -32,8 +33,6 @@ AppException traducirError(DioException e) {
     case DioExceptionType.badCertificate:
     case DioExceptionType.unknown:
       return const AppException('Ocurrió un error inesperado.');
-    default:
-      return const AppException('Ocurrió un error inesperado.');
   }
 }
 
@@ -48,6 +47,7 @@ AppException _desdeRespuesta(Response<dynamic>? r) {
     403 => 'No tienes permiso para hacer esto.',
     404 => texto ?? 'No encontramos lo que buscabas.',
     409 => texto ?? 'La operación entra en conflicto con otros datos.',
+    429 => 'Demasiados intentos. Espera un minuto y vuelve a probar.',
     final c? when c >= 500 =>
       'El servidor tuvo un problema. Inténtalo más tarde.',
     _ => 'Ocurrió un error inesperado.',

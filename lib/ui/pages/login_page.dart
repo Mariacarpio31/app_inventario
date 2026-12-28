@@ -1,9 +1,13 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../../core/network/api_config.dart';
 import '../../core/theme/spacing.dart';
+import '../../state/auth_provider.dart';
 import '../atoms/app_button.dart';
 import '../atoms/app_text_field.dart';
+import '../molecules/app_snack_bar.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -19,22 +23,40 @@ class _LoginPageState extends State<LoginPage> {
   bool _obscure = true;
 
   @override
+  void initState() {
+    super.initState();
+    // Si llegamos aquí porque la sesión venció, se avisa al entrar.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _avisar());
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     _password.dispose();
     super.dispose();
   }
 
-  void _entrar() {
-    // Prototipo: cualquier credencial válida entra. La autenticación real
-    // contra la API llega en una clase posterior.
-    if (_formKey.currentState!.validate()) context.go('/productos');
+  void _avisar() {
+    if (!mounted) return;
+    final error = context.read<AuthProvider>().error;
+    if (error != null) showAppSnackBar(context, error);
+  }
+
+  Future<void> _entrar() async {
+    if (!_formKey.currentState!.validate()) return;
+    // Si entra, no hay que navegar: el router ve la sesión y redirige.
+    final entro = await context.read<AuthProvider>().iniciarSesion(
+      _email.text,
+      _password.text,
+    );
+    if (!entro) _avisar();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
+    final ocupado = context.select<AuthProvider, bool>((a) => a.ocupado);
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -102,12 +124,26 @@ class _LoginPageState extends State<LoginPage> {
                           : null,
                     ),
                     const SizedBox(height: Spacing.sm),
-                    AppButton(label: 'Iniciar sesión', onPressed: _entrar),
+                    AppButton(
+                      label: ocupado ? 'Entrando…' : 'Iniciar sesión',
+                      onPressed: ocupado ? null : _entrar,
+                    ),
                     AppButton(
                       label: 'Crear cuenta',
                       style: AppButtonStyle.text,
-                      onPressed: () => context.push('/registro'),
+                      onPressed: ocupado
+                          ? null
+                          : () => context.push('/registro'),
                     ),
+                    if (!ApiConfig.usarApi)
+                      Text(
+                        'Modo demo: admin@inventarios.com / Admin1234 o '
+                        'bodega@inventarios.com / Bodega123',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
                   ],
                 ),
               ),

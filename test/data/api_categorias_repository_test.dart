@@ -55,7 +55,7 @@ void main() {
     api = ApiFalsa();
     await api.iniciar();
     repo = ApiCategoriasRepository(
-      crearDio(baseUrl: api.url, token: 'token-de-prueba'),
+      crearDio(baseUrl: api.url, leerToken: () async => 'token-de-prueba'),
     );
   });
   tearDown(() => api.cerrar());
@@ -183,7 +183,7 @@ void main() {
   test('sin token no se envía la cabecera Authorization', () async {
     api.responder = (r, _) => json(r, 200, <Object>[]);
     final sinToken = ApiCategoriasRepository(
-      crearDio(baseUrl: api.url, token: ''),
+      crearDio(baseUrl: api.url, leerToken: () async => ''),
     );
 
     await sinToken.listar();
@@ -195,7 +195,7 @@ void main() {
     final url = api.url;
     await api.cerrar(); // el puerto queda cerrado
     final repoSinServidor = ApiCategoriasRepository(
-      crearDio(baseUrl: url, token: 't'),
+      crearDio(baseUrl: url, leerToken: () async => 't'),
     );
 
     await expectLater(
@@ -219,7 +219,7 @@ void main() {
     final impaciente = ApiCategoriasRepository(
       crearDio(
         baseUrl: api.url,
-        token: 't',
+        leerToken: () async => 't',
         receiveTimeout: const Duration(milliseconds: 150),
       ),
     );

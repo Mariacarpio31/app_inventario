@@ -15,6 +15,21 @@ enum EstadoStock {
       values.firstWhere((e) => e.api == valor);
 }
 
+/// Los roles de la API. El rol decide qué botones se ven; quien de verdad
+/// prohíbe es el servidor (403).
+enum Rol {
+  admin('ADMIN', 'ADMIN'),
+  bodeguero('BODEGUERO', 'BODEGUERO');
+
+  const Rol(this.api, this.label);
+  final String api;
+  final String label;
+
+  /// Un rol desconocido se trata como el de menos permisos.
+  static Rol desdeApi(String valor) =>
+      values.firstWhere((r) => r.api == valor, orElse: () => bodeguero);
+}
+
 enum TipoMovimiento {
   entrada('ENTRADA', 'Entrada'),
   salida('SALIDA', 'Salida');

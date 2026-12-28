@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/spacing.dart';
 import '../../data/models/enums.dart';
+import '../../state/auth_provider.dart';
 import '../../state/carga_notifier.dart';
 import '../../state/categorias_provider.dart';
 import '../../state/productos_provider.dart';
@@ -61,6 +62,7 @@ class _ProductosPageState extends State<ProductosPage> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final productos = context.watch<ProductosProvider>();
+    final esAdmin = context.select<AuthProvider, bool>((a) => a.esAdmin);
     final lista = productos.filtrados;
     final filtrando =
         productos.query.trim().isNotEmpty ||
@@ -113,17 +115,21 @@ class _ProductosPageState extends State<ProductosPage> {
           ),
         ],
       ),
-      fab: FloatingActionButton.extended(
-        onPressed: () => context.push('/productos/nuevo'),
-        tooltip: 'Agregar',
-        backgroundColor: cs.primaryContainer,
-        foregroundColor: cs.onPrimaryContainer,
-        icon: const Icon(Icons.add),
-        label: const Text('Agregar'),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.lg),
-        ),
-      ),
+      // Solo ADMIN crea (a un bodeguero la API le respondería 403).
+      fab: !esAdmin
+          ? null
+          : FloatingActionButton.extended(
+              heroTag: 'fab-productos',
+              onPressed: () => context.push('/productos/nuevo'),
+              tooltip: 'Agregar',
+              backgroundColor: cs.primaryContainer,
+              foregroundColor: cs.onPrimaryContainer,
+              icon: const Icon(Icons.add),
+              label: const Text('Agregar'),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Radii.lg),
+              ),
+            ),
       body: CargaView(
         estado: productos.estadoCarga,
         error: productos.error,
@@ -138,10 +144,14 @@ class _ProductosPageState extends State<ProductosPage> {
                     )
                   : EstadoView.vacio(
                       title: 'Aún no hay productos',
-                      message: 'Cuando registres el primero, aparecerá aquí.',
-                      actionLabel: 'Crear producto',
+                      message: esAdmin
+                          ? 'Cuando registres el primero, aparecerá aquí.'
+                          : 'Aún no se ha registrado ningún producto.',
+                      actionLabel: esAdmin ? 'Crear producto' : null,
                       actionIcon: Icons.add,
-                      onAction: () => context.push('/productos/nuevo'),
+                      onAction: esAdmin
+                          ? () => context.push('/productos/nuevo')
+                          : null,
                     ))
             : RefreshIndicator(
                 onRefresh: () => productos.cargar(silencioso: true),

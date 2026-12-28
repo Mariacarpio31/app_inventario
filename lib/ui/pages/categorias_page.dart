@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/spacing.dart';
 import '../../data/models/categoria.dart';
+import '../../state/auth_provider.dart';
 import '../../state/categorias_provider.dart';
 import '../molecules/app_snack_bar.dart';
 import '../organisms/carga_view.dart';
@@ -38,21 +39,25 @@ class CategoriasPage extends StatelessWidget {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final categorias = context.watch<CategoriasProvider>();
+    final esAdmin = context.select<AuthProvider, bool>((a) => a.esAdmin);
 
     return ListaTemplate(
       title: 'Categorías',
-      fab: FloatingActionButton.extended(
-        heroTag: 'fab-categorias',
-        onPressed: () => context.push('/categorias/nueva'),
-        tooltip: 'Agregar',
-        backgroundColor: cs.primaryContainer,
-        foregroundColor: cs.onPrimaryContainer,
-        icon: const Icon(Icons.add),
-        label: const Text('Agregar'),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.lg),
-        ),
-      ),
+      // Solo ADMIN crea (a un bodeguero la API le respondería 403).
+      fab: !esAdmin
+          ? null
+          : FloatingActionButton.extended(
+              heroTag: 'fab-categorias',
+              onPressed: () => context.push('/categorias/nueva'),
+              tooltip: 'Agregar',
+              backgroundColor: cs.primaryContainer,
+              foregroundColor: cs.onPrimaryContainer,
+              icon: const Icon(Icons.add),
+              label: const Text('Agregar'),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Radii.lg),
+              ),
+            ),
       body: CargaView(
         estado: categorias.estadoCarga,
         error: categorias.error,
@@ -112,19 +117,21 @@ class CategoriasPage extends StatelessWidget {
                               ],
                             ),
                           ),
-                          IconButton(
-                            tooltip: 'Editar',
-                            icon: const Icon(Icons.edit_outlined),
-                            color: cs.onSurfaceVariant,
-                            onPressed: () =>
-                                context.push('/categorias/${c.id}/editar'),
-                          ),
-                          IconButton(
-                            tooltip: 'Eliminar',
-                            icon: const Icon(Icons.delete_outline),
-                            color: cs.error,
-                            onPressed: () => _eliminar(context, c),
-                          ),
+                          if (esAdmin) ...[
+                            IconButton(
+                              tooltip: 'Editar',
+                              icon: const Icon(Icons.edit_outlined),
+                              color: cs.onSurfaceVariant,
+                              onPressed: () =>
+                                  context.push('/categorias/${c.id}/editar'),
+                            ),
+                            IconButton(
+                              tooltip: 'Eliminar',
+                              icon: const Icon(Icons.delete_outline),
+                              color: cs.error,
+                              onPressed: () => _eliminar(context, c),
+                            ),
+                          ],
                         ],
                       ),
                     ),

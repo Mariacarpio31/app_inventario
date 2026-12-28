@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:inventarios_app/app.dart';
 import 'package:inventarios_app/data/models/enums.dart';
 import 'package:inventarios_app/state/carga_notifier.dart';
 import 'package:inventarios_app/ui/atoms/status_badge.dart';
 import 'package:inventarios_app/ui/organisms/carga_view.dart';
 import 'package:inventarios_app/ui/organisms/skeleton_card.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'helpers/app_de_prueba.dart';
 
 void main() {
   testWidgets('StatusBadge muestra la etiqueta del estado', (tester) async {
@@ -45,8 +46,7 @@ void main() {
   testWidgets(
     'login valida, Productos carga con Provider y el filtro funciona',
     (tester) async {
-      await tester.pumpWidget(const App());
-      await tester.pumpAndSettle();
+      await abrirApp(tester);
 
       // Sin datos: el formulario no deja pasar.
       await tester.tap(find.text('Iniciar sesión'));
@@ -55,22 +55,17 @@ void main() {
 
       await tester.enterText(
         find.byType(TextFormField).at(0),
-        'maria@aitec.edu.ec',
+        'admin@inventarios.com',
       );
-      await tester.enterText(find.byType(TextFormField).at(1), '123456');
+      await tester.enterText(find.byType(TextFormField).at(1), 'Admin1234');
       await tester.tap(find.text('Iniciar sesión'));
-      // pump() y no pumpAndSettle(): este deja correr el reloj hasta que no
-      // haya animaciones y se saltaría la espera del repositorio falso.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      // La latencia del repositorio falso hace que el login y el perfil
+      // terminen antes de entrar a la lista.
+      await esperar(tester);
+      expect(find.text('Iniciar sesión'), findsNothing);
 
-      // Los providers se crean al llegar a la pantalla: primero skeletons...
-      expect(find.byType(SkeletonCard), findsWidgets);
-      expect(find.text('Taladro percutor 650W'), findsNothing);
-
-      // ...y al pasar la latencia del repositorio falso, los datos.
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
+      // Al pasar la latencia del repositorio falso, llegan los datos.
+      await esperar(tester);
       expect(find.byType(SkeletonCard), findsNothing);
       expect(find.text('Taladro percutor 650W'), findsOneWidget);
       expect(find.text('Cable eléctrico 12 AWG (rollo)'), findsOneWidget);
@@ -86,50 +81,27 @@ void main() {
   testWidgets('el error de red se muestra y se recupera con Reintentar', (
     tester,
   ) async {
-    Future<void> irA(String pestana) async {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text(pestana),
-        ),
-      );
-      await tester.pumpAndSettle();
-    }
-
-    Future<void> esperarRed() async {
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
-    }
-
-    await tester.pumpWidget(const App());
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byType(TextFormField).at(0),
-      'maria@aitec.edu.ec',
-    );
-    await tester.enterText(find.byType(TextFormField).at(1), '123456');
-    await tester.tap(find.text('Iniciar sesión'));
-    await tester.pumpAndSettle();
-    await esperarRed(); // Productos termina de cargar
+    await abrirApp(tester);
+    await entrar(tester);
 
     // Activa el error y abre Categorías por primera vez: su carga falla.
-    await irA('Perfil');
+    await irA(tester, 'Perfil');
     await tester.ensureVisible(find.byType(SwitchListTile));
     await tester.tap(find.byType(SwitchListTile));
     await tester.pumpAndSettle();
-    await irA('Categorías');
-    await esperarRed();
+    await irA(tester, 'Categorías');
+    await esperar(tester);
     expect(find.text('No pudimos conectar con el servidor.'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
 
     // Apaga el error y reintenta: aparecen los datos.
-    await irA('Perfil');
+    await irA(tester, 'Perfil');
     await tester.ensureVisible(find.byType(SwitchListTile));
     await tester.tap(find.byType(SwitchListTile));
     await tester.pumpAndSettle();
-    await irA('Categorías');
+    await irA(tester, 'Categorías');
     await tester.tap(find.text('Reintentar'));
-    await esperarRed();
+    await esperar(tester);
     expect(find.text('Reintentar'), findsNothing);
     expect(find.text('Herramientas'), findsOneWidget);
     expect(find.text('Manuales y eléctricas'), findsOneWidget);

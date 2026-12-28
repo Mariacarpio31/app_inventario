@@ -6,6 +6,7 @@ import '../../core/errors/app_exception.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/producto.dart';
+import '../../state/auth_provider.dart';
 import '../../state/carga_notifier.dart';
 import '../../state/movimientos_provider.dart';
 import '../../state/productos_provider.dart';
@@ -119,6 +120,7 @@ class _ProductoDetallePageState extends State<ProductoDetallePage> {
     final delProducto = context.watch<MovimientosProvider>().delProducto(
       producto.id,
     );
+    final esAdmin = context.select<AuthProvider, bool>((a) => a.esAdmin);
 
     Widget dato(String etiqueta, String valor) => Padding(
       padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
@@ -149,16 +151,18 @@ class _ProductoDetallePageState extends State<ProductoDetallePage> {
         scrolledUnderElevation: 0,
         toolbarHeight: 64,
         actions: [
-          IconButton(
-            tooltip: 'Editar',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => _editar(producto),
-          ),
-          IconButton(
-            tooltip: 'Eliminar',
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => _eliminar(producto),
-          ),
+          if (esAdmin) ...[
+            IconButton(
+              tooltip: 'Editar',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => _editar(producto),
+            ),
+            IconButton(
+              tooltip: 'Eliminar',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => _eliminar(producto),
+            ),
+          ],
         ],
       ),
       body: ListView(

@@ -10,6 +10,18 @@ flutter pub get
 flutter run -d chrome
 ```
 
+Sin `API_BASE_URL` la app corre en **modo demo** con repositorios falsos. Para
+conectarla a la API de Inventarios:
+
+```bash
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:3000
+```
+
+En el emulador de Android la API del computador se ve como
+`http://10.0.2.2:3000`; en producción se usa la URL pública de Render. El token
+ya no se pasa por `--dart-define`: nace del login y se guarda cifrado con
+`flutter_secure_storage`.
+
 Para correr las verificaciones:
 
 ```bash
@@ -31,6 +43,27 @@ El tema usa Material 3 con el color semilla del diseño de Figma:
 
 La app define tema **claro y oscuro** y sigue la preferencia del sistema
 (`ThemeMode.system`).
+
+## Sesión y roles (Tarea 7)
+
+Al abrir la app se muestra `/splash` mientras se restaura la sesión guardada:
+
+- Sin sesión: `/login` y `/registro` (las demás rutas redirigen al login).
+- Con sesión: `/productos`, `/categorias`, `/perfil` y `/galeria`.
+- **ADMIN** puede crear, editar y eliminar productos y categorías. **BODEGUERO**
+  solo consulta y registra movimientos; los botones de escritura se ocultan y
+  las rutas `/productos/nuevo`, `/productos/:id/editar`, `/categorias/nueva` y
+  `/categorias/:id/editar` devuelven a `/productos`.
+- Un `401` borra el token y vuelve al login con un aviso; un error de red no
+  borra el token guardado. Cuentas nuevas → `BODEGUERO`; un rol desconocido se
+  trata como `BODEGUERO`.
+
+Cuentas demo (`--dart-define` sin `API_BASE_URL`):
+
+| Correo | Clave | Rol |
+| --- | --- | --- |
+| `admin@inventarios.com` | `Admin1234` | `ADMIN` |
+| `bodega@inventarios.com` | `Bodega123` | `BODEGUERO` |
 
 ## Galería de componentes (Tarea 2)
 

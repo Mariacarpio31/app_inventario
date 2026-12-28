@@ -1,26 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:inventarios_app/app.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../helpers/app_de_prueba.dart';
 
 /// Sin API_BASE_URL la app usa el repositorio falso, que se porta como la API:
 /// filtra, pagina y responde 404 y 409. Cada petición tarda 600 ms.
 void main() {
-  Future<void> esperar(WidgetTester tester) async {
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pumpAndSettle();
-  }
-
   Future<void> iniciarSesion(WidgetTester tester) async {
-    await tester.pumpWidget(const App());
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byType(TextFormField).at(0),
-      'admin@inventarios.com',
-    );
-    await tester.enterText(find.byType(TextFormField).at(1), 'Admin1234');
-    await tester.tap(find.text('Iniciar sesión'));
-    await tester.pumpAndSettle();
-    await esperar(tester); // la primera página de productos
+    await abrirApp(tester);
+    await entrar(tester);
   }
 
   testWidgets('Productos: scroll infinito, búsqueda con espera y filtros', (

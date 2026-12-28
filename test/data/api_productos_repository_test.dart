@@ -28,7 +28,9 @@ void main() {
   setUp(() async {
     api = ApiFalsa();
     await api.iniciar();
-    repo = ApiProductosRepository(crearDio(baseUrl: api.url, token: 't'));
+    repo = ApiProductosRepository(
+      crearDio(baseUrl: api.url, leerToken: () async => 't'),
+    );
   });
   tearDown(() => api.cerrar());
 

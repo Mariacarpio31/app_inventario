@@ -30,7 +30,9 @@ class AppProviders extends StatelessWidget {
         Provider<Dio>(create: (_) => crearDio(), dispose: (_, d) => d.close()),
         // Repositorios: se piden por su contrato, no por su clase concreta.
         Provider<ProductosRepository>(
-          create: (c) => MockProductosRepository(c.read<DemoSettings>()),
+          create: (c) => ApiConfig.usarApi
+              ? ApiProductosRepository(c.read<Dio>())
+              : MockProductosRepository(c.read<DemoSettings>()),
         ),
         // Con API_BASE_URL la app habla con la API; sin ella, usa datos falsos.
         Provider<CategoriasRepository>(

@@ -9,6 +9,10 @@ enum EstadoStock {
   const EstadoStock(this.api, this.label);
   final String api;
   final String label;
+
+  /// Convierte el texto de la API ("AGOTADO") en el valor del enum.
+  static EstadoStock desdeApi(String valor) =>
+      values.firstWhere((e) => e.api == valor);
 }
 
 enum TipoMovimiento {
@@ -18,4 +22,7 @@ enum TipoMovimiento {
   const TipoMovimiento(this.api, this.label);
   final String api;
   final String label;
+
+  static TipoMovimiento desdeApi(String valor) =>
+      values.firstWhere((e) => e.api == valor);
 }

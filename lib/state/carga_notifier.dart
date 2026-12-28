@@ -23,23 +23,45 @@ abstract class CargaNotifier<T> extends ChangeNotifier {
   /// vuelven los skeletons): se usa para refrescar después de crear, editar
   /// o eliminar.
   Future<void> cargar({bool silencioso = false}) async {
-    if (!silencioso) {
-      _estadoCarga = EstadoCarga.cargando;
-      _error = null;
-      notifyListeners();
-    }
+    if (!silencioso) mostrarCargando();
     try {
-      _items = await obtener();
-      _error = null;
-      _estadoCarga = EstadoCarga.datos;
+      mostrarDatos(await obtener());
     } on AppException catch (e) {
-      _error = e.message;
-      _estadoCarga = EstadoCarga.error;
+      mostrarError(e.message);
     } catch (_) {
-      _error = 'Ocurrió un error inesperado.';
-      _estadoCarga = EstadoCarga.error;
+      mostrarError('Ocurrió un error inesperado.');
     }
-    // Si la pantalla se cerró mientras esperábamos, no avisamos a nadie.
+  }
+
+  // Los tres estados, por separado, para los providers que manejan su propia
+  // carga (como la lista paginada de productos). Todos avisan a los widgets.
+
+  @protected
+  void mostrarCargando() {
+    _estadoCarga = EstadoCarga.cargando;
+    _error = null;
+    notificar();
+  }
+
+  @protected
+  void mostrarDatos(List<T> items) {
+    _items = items;
+    _error = null;
+    _estadoCarga = EstadoCarga.datos;
+    notificar();
+  }
+
+  @protected
+  void mostrarError(String mensaje) {
+    _error = mensaje;
+    _estadoCarga = EstadoCarga.error;
+    notificar();
+  }
+
+  /// `notifyListeners`, pero sin avisar si la pantalla ya se cerró mientras
+  /// esperábamos la respuesta.
+  @protected
+  void notificar() {
     if (!_disposed) notifyListeners();
   }
 

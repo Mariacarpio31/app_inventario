@@ -1,6 +1,6 @@
 // Datos falsos para el prototipo. En la clase 4 los entregan los
 // repositorios falsos a través de los providers; en la clase 5 los
-// reemplaza la API real vía Dio.
+// reemplaza la API real vía Dio (y en la 6 la lista es paginada).
 import '../models/categoria.dart';
 import '../models/enums.dart';
 import '../models/movimiento.dart';
@@ -29,6 +29,7 @@ const _plomeria = Categoria(
 
 const categoriasMock = [_herramientas, _electricos, _seguridad, _plomeria];
 
+// 12 productos para que el límite de 10 por página muestre una segunda página.
 const productosMock = [
   Producto(
     id: 1,
@@ -37,7 +38,6 @@ const productosMock = [
     stock: 24,
     stockMinimo: 5,
     precio: 48.90,
-    unidad: 'unidad',
     categoria: _herramientas,
     descripcion: 'Taladro percutor de 650W con velocidad variable.',
   ),
@@ -48,7 +48,6 @@ const productosMock = [
     stock: 4,
     stockMinimo: 10,
     precio: 62.00,
-    unidad: 'rollo',
     categoria: _electricos,
     descripcion: 'Rollo de 100 metros.',
   ),
@@ -59,7 +58,6 @@ const productosMock = [
     stock: 0,
     stockMinimo: 5,
     precio: 12.50,
-    unidad: 'unidad',
     categoria: _seguridad,
     descripcion: 'Casco de seguridad certificado.',
   ),
@@ -70,7 +68,6 @@ const productosMock = [
     stock: 56,
     stockMinimo: 20,
     precio: 9.75,
-    unidad: 'caja',
     categoria: _seguridad,
     descripcion: 'Caja con 100 guantes de nitrilo.',
   ),
@@ -81,7 +78,6 @@ const productosMock = [
     stock: 12,
     stockMinimo: 4,
     precio: 18.25,
-    unidad: 'unidad',
     categoria: _herramientas,
     descripcion: 'Martillo con mango de fibra de vidrio.',
   ),
@@ -92,7 +88,6 @@ const productosMock = [
     stock: 30,
     stockMinimo: 10,
     precio: 4.80,
-    unidad: 'unidad',
     categoria: _electricos,
     descripcion: 'Interruptor doble para instalación empotrada.',
   ),
@@ -103,7 +98,6 @@ const productosMock = [
     stock: 2,
     stockMinimo: 10,
     precio: 3.20,
-    unidad: 'tubo',
     categoria: _plomeria,
     descripcion: 'Tubería PVC de 1/2 pulgada, 3 metros.',
   ),
@@ -114,9 +108,48 @@ const productosMock = [
     stock: 18,
     stockMinimo: 6,
     precio: 2.60,
-    unidad: 'rollo',
     categoria: _electricos,
     descripcion: 'Cinta aislante de PVC, 20 metros.',
+  ),
+  Producto(
+    id: 9,
+    codigo: 'HER-0033',
+    nombre: 'Destornillador de cruz',
+    stock: 15,
+    stockMinimo: 5,
+    precio: 5.40,
+    categoria: _herramientas,
+    descripcion: 'Mango aislado, punta magnética.',
+  ),
+  Producto(
+    id: 10,
+    codigo: 'PLM-0011',
+    nombre: 'Codo PVC 1/2"',
+    stock: 40,
+    stockMinimo: 12,
+    precio: 1.15,
+    categoria: _plomeria,
+    descripcion: 'Codo de 90 grados para tubería PVC.',
+  ),
+  Producto(
+    id: 11,
+    codigo: 'EPP-0022',
+    nombre: 'Gafas de protección',
+    stock: 3,
+    stockMinimo: 8,
+    precio: 7.90,
+    categoria: _seguridad,
+    descripcion: 'Gafas con lente antiempañante.',
+  ),
+  Producto(
+    id: 12,
+    codigo: 'ELE-0061',
+    nombre: 'Toma eléctrica doble',
+    stock: 22,
+    stockMinimo: 8,
+    precio: 6.30,
+    categoria: _electricos,
+    descripcion: 'Toma doble con conexión a tierra, blanca.',
   ),
 ];
 

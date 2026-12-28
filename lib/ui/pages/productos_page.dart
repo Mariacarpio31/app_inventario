@@ -14,11 +14,36 @@ import '../organisms/estado_view.dart';
 import '../organisms/producto_card.dart';
 import '../templates/lista_template.dart';
 
-/// Ya no guarda estado propio: la búsqueda, los filtros y los datos viven
-/// en ProductosProvider. `watch` reconstruye la pantalla cuando cambian;
-/// `read` solo llama a un método sin suscribirse.
-class ProductosPage extends StatelessWidget {
+/// Lista paginada: la búsqueda y el filtro por categoría los hace la API;
+/// al llegar al final del scroll se pide la página siguiente.
+class ProductosPage extends StatefulWidget {
   const ProductosPage({super.key});
+
+  @override
+  State<ProductosPage> createState() => _ProductosPageState();
+}
+
+class _ProductosPageState extends State<ProductosPage> {
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_alDesplazar);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// A 200 px del final de la lista, se pide la página siguiente.
+  void _alDesplazar() {
+    if (_scroll.position.pixels >= _scroll.position.maxScrollExtent - 200) {
+      context.read<ProductosProvider>().cargarMas();
+    }
+  }
 
   Future<void> _abrirFiltroCategorias(BuildContext context) async {
     final productos = context.read<ProductosProvider>();
@@ -42,6 +67,17 @@ class ProductosPage extends StatelessWidget {
         productos.filtroEstado != null ||
         productos.filtroCategoriaId != null;
 
+    // Si la primera página no llena la pantalla no hay scroll que dispare la
+    // siguiente: se pide aquí.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          _scroll.hasClients &&
+          _scroll.position.maxScrollExtent == 0 &&
+          productos.hayMas) {
+        productos.cargarMas();
+      }
+    });
+
     return ListaTemplate(
       title: 'Productos',
       actions: [
@@ -57,6 +93,7 @@ class ProductosPage extends StatelessWidget {
       top: Column(
         spacing: Spacing.md,
         children: [
+          // `buscar` espera a que dejes de escribir antes de consultar.
           SearchField(
             hint: 'Buscar por nombre o código',
             onChanged: productos.buscar,
@@ -106,21 +143,63 @@ class ProductosPage extends StatelessWidget {
                       actionIcon: Icons.add,
                       onAction: () => context.push('/productos/nuevo'),
                     ))
-            : ListView.separated(
-                padding: const EdgeInsets.fromLTRB(
-                  Spacing.lg,
-                  0,
-                  Spacing.lg,
-                  88,
-                ),
-                itemCount: lista.length,
-                separatorBuilder: (_, _) => const SizedBox(height: Spacing.md),
-                itemBuilder: (context, i) => ProductoCard(
-                  producto: lista[i],
-                  onTap: () => context.push('/productos/${lista[i].id}'),
+            : RefreshIndicator(
+                onRefresh: () => productos.cargar(silencioso: true),
+                child: ListView.separated(
+                  controller: _scroll,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.lg,
+                    0,
+                    Spacing.lg,
+                    88,
+                  ),
+                  itemCount: lista.length + (_hayPie(productos) ? 1 : 0),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: Spacing.md),
+                  itemBuilder: (context, i) {
+                    if (i == lista.length) return _PieDeLista(productos);
+                    return ProductoCard(
+                      producto: lista[i],
+                      onTap: () => context.push('/productos/${lista[i].id}'),
+                    );
+                  },
                 ),
               ),
       ),
+    );
+  }
+
+  bool _hayPie(ProductosProvider p) => p.cargandoMas || p.errorMas != null;
+}
+
+/// Lo que se ve al final de la lista: un indicador mientras llega la página
+/// siguiente o, si falló, el mensaje con "Reintentar" (la lista se conserva).
+class _PieDeLista extends StatelessWidget {
+  const _PieDeLista(this.productos);
+
+  final ProductosProvider productos;
+
+  @override
+  Widget build(BuildContext context) {
+    if (productos.cargandoMas) {
+      return const Padding(
+        padding: EdgeInsets.all(Spacing.lg),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    return Column(
+      children: [
+        Text(
+          productos.errorMas ?? '',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+        TextButton(
+          onPressed: productos.cargarMas,
+          child: const Text('Reintentar'),
+        ),
+      ],
     );
   }
 }
